@@ -4,8 +4,6 @@
 import os, sys, re, json, hashlib, time
 from PIL import Image
 
-# 控制台输出容错：在 GBK 控制台下打印 ✓ 等非 ASCII 符号时不再抛 UnicodeEncodeError，
-# 改用 "?" 替换（中文本身仍能正常显示），避免构建过程因编码问题中断。
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(errors="replace")
     sys.stderr.reconfigure(errors="replace")
@@ -20,21 +18,20 @@ ENTRY_COVER = os.path.join(PROJECTS_DIR, "入口封面")
 MOON_IMAGE = os.path.join(PROJECTS_DIR, "月亮")
 GATE_IMAGE = os.path.join(PROJECTS_DIR, "国庆门楼")
 
-OUTPUT_DIR = "output"
 OUTPUT_DIR = "."
 SITE_DIR = "."
 SITE_IMG_DIR = "images"
+MANIFEST_FILE = os.path.join(SITE_DIR, ".image_manifest.json")
 
 CDN_BASE = "https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/"
 
 IMG_EXTS = (".jpg", ".jpeg", ".png", ".webp")
 SLIDE_INTERVAL = 5000
 
-# ===== 图片尺寸已调小，加快手机加载 =====
-THUMB_SIZE = 900; THUMB_QUALITY = 72       # 卡片缩略图，从 1200/78 降下来
-MOBILE_SIZE = 1100; MOBILE_QUALITY = 75    # 手机端点击放大图
-DESKTOP_SIZE = 1800; DESKTOP_QUALITY = 80  # 桌面端点击放大图
-HERO_SIZE = 1800; HERO_QUALITY = 82        # 封面轮播 / 入口封面
+THUMB_SIZE = 900; THUMB_QUALITY = 72
+MOBILE_SIZE = 1100; MOBILE_QUALITY = 75
+DESKTOP_SIZE = 1800; DESKTOP_QUALITY = 80
+HERO_SIZE = 1800; HERO_QUALITY = 82
 MOON_SIZE = 800; MOON_QUALITY = 90
 GATE_SIZE = 1000; GATE_QUALITY = 85
 
@@ -43,7 +40,14 @@ BUILD_VERSION = str(int(time.time()))
 def log(msg): print(msg, flush=True)
 def natural_key(s): return [int(c) if c.isdigit() else c.lower() for c in re.split(r'(\d+)', s)]
 def project_prefix(folder): return "p" + hashlib.md5(folder.encode("utf-8")).hexdigest()[:8]
-def file_fingerprint(path): return str(os.path.getsize(path))
+
+def file_fingerprint(path):
+    st = os.stat(path)
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return f"{st.st_size}-{h.hexdigest()}"
 
 def load_manifest():
     if os.path.exists(MANIFEST_FILE):
@@ -55,7 +59,9 @@ def load_manifest():
     return {}
 
 def save_manifest(m):
-    os.makedirs(os.path.dirname(MANIFEST_FILE), exist_ok=True)
+    d = os.path.dirname(MANIFEST_FILE)
+    if d:
+        os.makedirs(d, exist_ok=True)
     with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
         json.dump(m, f, ensure_ascii=False, indent=2)
 
@@ -95,8 +101,9 @@ def load_projects():
         log(f"错误：找不到 {PROJECTS_DIR}"); sys.exit(1)
     order = read_order()
     log(f"  发现 order.txt，共 {len(order)} 个项目" if order else "  按文件夹名排序")
+    exclude_dirs = {"封面", "入口封面", "月亮", "国庆门楼"}
     all_folders = [f for f in os.listdir(PROJECTS_DIR)
-                   if os.path.isdir(os.path.join(PROJECTS_DIR, f)) and f != "封面"]
+                   if os.path.isdir(os.path.join(PROJECTS_DIR, f)) and f not in exclude_dirs]
     ordered = []
     for name in order:
         if name in all_folders: ordered.append(name)
@@ -143,8 +150,13 @@ def save_webp(src, dst, max_size, quality, keep_alpha=False):
     img.thumbnail((max_size, max_size), Image.LANCZOS)
     img.save(dst, "WEBP", quality=quality, method=6)
 
-def process_image(src, outputs, manifest, stats):
-    base_key = outputs[0][0].rsplit("-", 1)[0]
+def process_image(src, outputs, manifest, stats, base_key=None):
+    if base_key is None:
+        first_name = outputs[0][0]
+        if first_name.endswith("-thumb.webp"):
+            base_key = first_name[:-len("-thumb.webp")]
+        else:
+            base_key = os.path.splitext(first_name)[0]
     fp = file_fingerprint(src)
     all_exist = all(os.path.exists(os.path.join(SITE_IMG_DIR, n)) for n, _, _ in outputs)
     record = manifest.get(base_key, {})
@@ -159,6 +171,18 @@ def process_image(src, outputs, manifest, stats):
         return True
     except Exception as e:
         log(f"  图片处理失败 {src}：{e}"); return False
+
+def find_entry_cover():
+    if os.path.isdir(ENTRY_COVER):
+        files = sorted([f for f in os.listdir(ENTRY_COVER) if f.lower().endswith(IMG_EXTS)],
+                       key=natural_key)
+        if files:
+            return os.path.join(ENTRY_COVER, files[0])
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        src = ENTRY_COVER + ext
+        if os.path.exists(src):
+            return src
+    return ""
 
 def optimize_images(projects):
     log("=" * 60); log("第二步：压缩图片（增量更新）"); log("=" * 60)
@@ -193,13 +217,13 @@ def optimize_images(projects):
         if process_image(HERO_FILE, [(name, HERO_SIZE, HERO_QUALITY)], manifest, stats):
             hero_images.append(name)
     entry_cover = ""
-    for ext in (".jpg", ".jpeg", ".png", ".webp"):
-        src = ENTRY_COVER + ext
-        if os.path.exists(src):
-            name = "entry-cover.webp"
-            if process_image(src, [(name, HERO_SIZE, HERO_QUALITY)], manifest, stats):
-                entry_cover = name
-            break
+    entry_src = find_entry_cover()
+    if entry_src:
+        name = "entry-cover.webp"
+        if process_image(entry_src, [(name, HERO_SIZE, HERO_QUALITY)], manifest, stats):
+            entry_cover = name
+    else:
+        log("  警告：找不到入口封面（litian studio projects\\入口封面.jpg 或 入口封面\\ 文件夹）")
     moon_img = ""
     if FESTIVAL == "midautumn":
         for ext in (".png", ".jpg", ".jpeg", ".webp"):
@@ -258,7 +282,6 @@ def make_card(project, index):
         tp = CDN_BASE + thumb
         mp = CDN_BASE + (mobiles[i] if i < len(mobiles) else thumb)
         dp = CDN_BASE + (desktops[i] if i < len(desktops) else thumb)
-        # 首屏前 4 张卡片用 eager 加载，其余 lazy
         load_attr = 'loading="eager" fetchpriority="high"' if index < 4 and i == 0 else 'loading="lazy"'
         if i == 0:
             links_html += (f'<a href="{dp}" class="gallery-link" rel="{rel}" '
@@ -280,9 +303,8 @@ def make_card(project, index):
 </div>'''
 
 def generate_index_page(entry_cover, moon_img, gate_img):
-    bg = CDN_BASE + entry_cover if entry_cover else ""
-    # 入口封面预加载
-    preload_hero = f'<link rel="preload" as="image" href="{bg}?v={BUILD_VERSION}">' if bg else ""
+    bg = f"{CDN_BASE}{entry_cover}?v={BUILD_VERSION}" if entry_cover else ""
+    preload_hero = f'<link rel="preload" as="image" href="{bg}">' if bg else ""
     html = f'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -342,9 +364,9 @@ def generate_work_page(projects, hero_images):
     if hero_images:
         first = hero_images[0]
         work_hero_slides = (f'<div class="work-hero-slide active" '
-                            f'style="background-image:url(\'{CDN_BASE}{first}\')"></div>\n')
+                            f'style="background-image:url(\'{CDN_BASE}{first}?v={BUILD_VERSION}\')"></div>\n')
         for name in hero_images[1:]:
-            work_hero_slides += f'<div class="work-hero-slide" data-bg="{CDN_BASE}{name}"></div>\n'
+            work_hero_slides += f'<div class="work-hero-slide" data-bg="{CDN_BASE}{name}?v={BUILD_VERSION}"></div>\n'
     else:
         work_hero_slides = '<div class="work-hero-slide active" style="background:#111"></div>'
 
@@ -409,7 +431,6 @@ def generate_work_page(projects, hero_images):
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}}
   .nav{{display:flex;align-items:center;justify-content:space-between;height:80px;}}
 
-  /* ===== 顶部 logo：两行左右都对严对齐 ===== */
   .logo{{display:block;text-decoration:none;}}
   .logo-left{{
     display:inline-grid;
@@ -453,7 +474,6 @@ def generate_work_page(projects, hero_images):
   header.scrolled .nav-links a{{color:var(--fg-dim);}}
   header.scrolled .nav-links a:hover{{color:var(--fg);}}
 
-  /* ===== 手机端：文字左对齐、两两相邻 ===== */
   @media(max-width:768px){{
     .nav{{flex-direction:column;align-items:stretch;height:auto;padding:12px 0 10px;gap:10px;}}
     .logo{{width:100%;font-size:1.05rem;}}
@@ -462,11 +482,11 @@ def generate_work_page(projects, hero_images):
       flex-direction:column;
       gap:4px;
       align-items:flex-start;
-      width:auto;                /* 不再撑满，宽度由内容决定 */
+      width:auto;
     }}
     .logo-line{{
-      justify-content:flex-start;  /* 关键：左对齐，不再两端撑开 */
-      gap:6px;                     /* 两字之间固定小间距 */
+      justify-content:flex-start;
+      gap:6px;
     }}
     .logo-prefix{{font-size:.7rem;letter-spacing:.2em;white-space:normal;}}
     .logo-sdadi{{font-size:.62rem;letter-spacing:.08em;white-space:normal;}}
@@ -508,7 +528,6 @@ def generate_work_page(projects, hero_images):
   .meta .award{{font-size:.78rem;color:#b8860b;letter-spacing:.02em;margin-bottom:8px;font-weight:400;}}
   .meta .sum{{font-size:.85rem;color:var(--fg-dim);line-height:1.6;font-weight:300;}}
 
-  /* ===== 关于我们 ===== */
   .about{{background:#f8f8f8;border-block:1px solid var(--line);}}
   .about-header{{display:flex;justify-content:space-between;align-items:flex-start;
     gap:40px;flex-wrap:wrap;margin-bottom:56px;}}
@@ -709,7 +728,6 @@ def generate_work_page(projects, hero_images):
     link.addEventListener('mouseenter', preload, {{once:true, passive:true}});
   }});
 
-  // defer 加载后 SimpleLightbox 才会定义
   window.addEventListener('load', () => {{
     if (typeof SimpleLightbox !== 'undefined') {{
       new SimpleLightbox('.gallery-link', {{
