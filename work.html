@@ -24,7 +24,6 @@
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
   .nav{display:flex;align-items:center;justify-content:space-between;height:80px;}
 
-  /* ===== 顶部 logo：两行左右都对严对齐 ===== */
   .logo{display:block;text-decoration:none;}
   .logo-left{
     display:inline-grid;
@@ -68,7 +67,6 @@
   header.scrolled .nav-links a{color:var(--fg-dim);}
   header.scrolled .nav-links a:hover{color:var(--fg);}
 
-  /* ===== 手机端：文字左对齐、两两相邻 ===== */
   @media(max-width:768px){
     .nav{flex-direction:column;align-items:stretch;height:auto;padding:12px 0 10px;gap:10px;}
     .logo{width:100%;font-size:1.05rem;}
@@ -77,11 +75,11 @@
       flex-direction:column;
       gap:4px;
       align-items:flex-start;
-      width:auto;                /* 不再撑满，宽度由内容决定 */
+      width:auto;
     }
     .logo-line{
-      justify-content:flex-start;  /* 关键：左对齐，不再两端撑开 */
-      gap:6px;                     /* 两字之间固定小间距 */
+      justify-content:flex-start;
+      gap:6px;
     }
     .logo-prefix{font-size:.7rem;letter-spacing:.2em;white-space:normal;}
     .logo-sdadi{font-size:.62rem;letter-spacing:.08em;white-space:normal;}
@@ -123,7 +121,6 @@
   .meta .award{font-size:.78rem;color:#b8860b;letter-spacing:.02em;margin-bottom:8px;font-weight:400;}
   .meta .sum{font-size:.85rem;color:var(--fg-dim);line-height:1.6;font-weight:300;}
 
-  /* ===== 关于我们 ===== */
   .about{background:#f8f8f8;border-block:1px solid var(--line);}
   .about-header{display:flex;justify-content:space-between;align-items:flex-start;
     gap:40px;flex-wrap:wrap;margin-bottom:56px;}
@@ -186,11 +183,11 @@
   </nav>
 </header>
 <div class="work-hero">
-  <div class="work-hero-slides"><div class="work-hero-slide active" style="background-image:url('https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-01.webp')"></div>
-<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-02.webp"></div>
-<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-03.webp"></div>
-<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-04.webp"></div>
-<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-05.webp"></div>
+  <div class="work-hero-slides"><div class="work-hero-slide active" style="background-image:url('https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-01.webp?v=1797842274')"></div>
+<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-02.webp?v=1797842274"></div>
+<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-03.webp?v=1797842274"></div>
+<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-04.webp?v=1797842274"></div>
+<div class="work-hero-slide" data-bg="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/hero-05.webp?v=1797842274"></div>
 </div>
   <div class="work-hero-tagline">尊重本土语境，呈现新时代建筑语言</div>
 </div>
@@ -463,7 +460,6 @@
     link.addEventListener('mouseenter', preload, {once:true, passive:true});
   });
 
-  // defer 加载后 SimpleLightbox 才会定义
   window.addEventListener('load', () => {
     if (typeof SimpleLightbox !== 'undefined') {
       new SimpleLightbox('.gallery-link', {
