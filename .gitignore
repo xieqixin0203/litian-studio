@@ -3,3 +3,7 @@
 
 # 源码文件夹（原图体积大，家/公司靠同步工具同步，不进 git）
 litian studio projects/
+
+# Python 缓存
+__pycache__/
+*.pyc
