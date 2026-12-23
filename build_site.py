@@ -305,6 +305,89 @@ def make_card(project, index):
 def generate_index_page(entry_cover, moon_img, gate_img):
     bg = f"{CDN_BASE}{entry_cover}?v={BUILD_VERSION}" if entry_cover else ""
     preload_hero = f'<link rel="preload" as="image" href="{bg}">' if bg else ""
+
+    # ===== 节日特效（中秋：月亮升起 + 星星 / 国庆：门楼升起 + Canvas 烟花）=====
+    festival_html = ""
+    festival_css = ""
+    festival_js = ""
+    if FESTIVAL == "midautumn" and moon_img:
+        moon_url = f"{CDN_BASE}{moon_img}?v={BUILD_VERSION}"
+        festival_html = (f'<img class="festival-moon" src="{moon_url}" alt="">\n'
+                         '<div class="festival-stars" id="festival-stars"></div>')
+        festival_css = """  .festival-moon{position:absolute;left:50%;top:11%;width:clamp(120px,20vw,240px);height:auto;
+    transform:translate(-50%,40px);opacity:0;z-index:3;pointer-events:none;
+    animation:moonRise 8s cubic-bezier(.2,.7,.2,1) forwards;
+    filter:drop-shadow(0 0 36px rgba(255,244,214,.55));}
+  @keyframes moonRise{from{opacity:0;transform:translate(-50%,120px);}to{opacity:1;transform:translate(-50%,0);}}
+  .festival-stars{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;}
+  .festival-stars i{position:absolute;background:#fff;border-radius:50%;
+    box-shadow:0 0 6px rgba(255,255,255,.9);opacity:0;animation:twinkle 3s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:0;}50%{opacity:.9;}}
+  @media(prefers-reduced-motion:reduce){.festival-moon{animation:none;opacity:1;transform:none;}.festival-stars i{animation:none;opacity:.6;}}
+"""
+        festival_js = """// 中秋：随机散布星星
+const starsWrap = document.getElementById('festival-stars');
+if (starsWrap) {
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('i');
+    const sz = Math.random() * 2 + 1;
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (Math.random() * 45) + '%';
+    s.style.width = s.style.height = sz + 'px';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    s.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    starsWrap.appendChild(s);
+  }
+}
+"""
+    elif FESTIVAL == "nationalday" and gate_img:
+        gate_url = f"{CDN_BASE}{gate_img}?v={BUILD_VERSION}"
+        festival_html = (f'<img class="festival-gate" src="{gate_url}" alt="">\n'
+                         '<canvas class="festival-fireworks" id="fireworks"></canvas>')
+        festival_css = """  .festival-gate{position:absolute;left:50%;bottom:0;width:min(90vw,1100px);height:auto;
+    transform:translate(-50%,100%);opacity:0;z-index:3;pointer-events:none;
+    animation:gateRise 6.5s cubic-bezier(.2,.7,.2,1) .3s forwards;}
+  @keyframes gateRise{from{opacity:0;transform:translate(-50%,100%);}to{opacity:1;transform:translate(-50%,0);}}
+  .festival-fireworks{position:absolute;inset:0;z-index:2;pointer-events:none;}
+  @media(prefers-reduced-motion:reduce){.festival-gate{animation:none;opacity:1;transform:none;}}
+"""
+        festival_js = """// 国庆：Canvas 烟花（只在上半屏绽放，避开中央文字）
+(function () {
+  const c = document.getElementById('fireworks');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let W, H;
+  function resize() { W = c.width = innerWidth; H = c.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+  const colors = ['#ffd166', '#ff6b6b', '#4ecdc4', '#ffe066', '#ff9ff3', '#7bed9f'];
+  const parts = [];
+  function burst(x, y) {
+    const n = 60, hue = colors[Math.random() * colors.length | 0];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = Math.random() * 5 + 2;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: Math.random() * .015 + .008, r: Math.random() * 2 + 1, hue: hue });
+    }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.vx *= .985; p.vy *= .985;
+      p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.hue;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  setInterval(function () {
+    burst(Math.random() * W * .8 + W * .1, Math.random() * H * .4 + H * .05);
+  }, 900);
+  tick();
+})();
+"""
     html = f'''<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -327,7 +410,7 @@ def generate_index_page(entry_cover, moon_img, gate_img):
     opacity:0.15;animation:bgFadeIn 3.5s ease-out forwards;}}
   @keyframes bgFadeIn{{from{{opacity:0.15;}}to{{opacity:1;}}}}
   .entry::before{{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.35);}}
-  .entry-content{{position:relative;z-index:6;padding:0 20px;text-align:center;
+{festival_css}  .entry-content{{position:relative;z-index:6;padding:0 20px;text-align:center;
     transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;}}
   .entry:hover .entry-content{{transform:scale(1.03);opacity:.92;}}
   .entry-title{{display:flex;flex-direction:column;align-items:center;text-decoration:none;}}
@@ -344,6 +427,7 @@ def generate_index_page(entry_cover, moon_img, gate_img):
 <body>
 <a class="entry" href="work.html">
   <div class="entry-bg"></div>
+  {festival_html}
   <div class="entry-content">
     <div class="entry-title">
       <span class="sdadi">SDADI 顺德建筑设计院股份有限公司</span>
@@ -352,7 +436,7 @@ def generate_index_page(entry_cover, moon_img, gate_img):
     </div>
   </div>
 </a>
-</body>
+{festival_js}</body>
 </html>'''
     out = os.path.join(SITE_DIR, "index.html")
     with open(out, "w", encoding="utf-8") as f: f.write(html)
