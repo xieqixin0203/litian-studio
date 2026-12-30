@@ -419,7 +419,7 @@ if (starsWrap) {
     margin-bottom:20px;text-align:center;line-height:1.4;}}
   .entry-title .cn{{font-size:clamp(1.8rem,5vw,3.6rem);font-weight:600;letter-spacing:.06em;
     line-height:1.15;color:#ffffff;text-shadow:0 2px 20px rgba(0,0,0,.45);}}
-  .entry-title .en{{font-size:clamp(.68rem,1.2vw,.82rem);font-weight:400;letter-spacing:.36em;
+  .entry-title .en{{font-size:clamp(.85rem,2.3vw,1.7rem);font-weight:400;letter-spacing:.36em;
     color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(0,0,0,.4);
     margin-top:14px;white-space:nowrap;}}
 </style>
