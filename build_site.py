@@ -420,10 +420,6 @@ if (starsWrap) {
     white-space:nowrap;will-change:transform,opacity;
     animation:breathe 3.4s ease-in-out infinite;}}
   @keyframes breathe{{0%,100%{{transform:scale(1);opacity:1;}}50%{{transform:scale(1.045);opacity:.9;}}}}
-  .entry-title .sdadi{{font-family:"Plus Jakarta Sans","Fira Sans",sans-serif;
-    font-size:clamp(.8rem,1.3vw,1rem);font-weight:300;letter-spacing:.34em;
-    color:rgba(255,255,255,.45);text-shadow:0 1px 6px rgba(0,0,0,.4);
-    margin-top:18px;text-align:center;line-height:1.4;}}
   .entry-footer{{position:absolute;left:0;right:0;bottom:clamp(20px,3.5vh,40px);z-index:6;
     text-align:center;padding:0 20px;
     font-family:"Fira Sans","PingFang SC","Microsoft YaHei",sans-serif;
@@ -438,7 +434,6 @@ if (starsWrap) {
   <div class="entry-content">
     <div class="entry-title">
       <span class="en">LITIAN STUDIO</span>
-      <span class="sdadi">SDADI</span>
     </div>
   </div>
   <div class="entry-footer">立田工作室 | 佛山市顺德建筑设计院股份有限公司</div>
