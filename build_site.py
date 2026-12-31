@@ -279,9 +279,9 @@ def make_card(project, index):
     awards = project.get("award", [])
     links_html = ""
     for i, thumb in enumerate(thumbs):
-        tp = CDN_BASE + thumb
-        mp = CDN_BASE + (mobiles[i] if i < len(mobiles) else thumb)
-        dp = CDN_BASE + (desktops[i] if i < len(desktops) else thumb)
+        tp = f"{CDN_BASE}{thumb}?v={BUILD_VERSION}"
+        mp = f"{CDN_BASE}{mobiles[i] if i < len(mobiles) else thumb}?v={BUILD_VERSION}"
+        dp = f"{CDN_BASE}{desktops[i] if i < len(desktops) else thumb}?v={BUILD_VERSION}"
         load_attr = 'loading="eager" fetchpriority="high"' if index < 4 and i == 0 else 'loading="lazy"'
         if i == 0:
             links_html += (f'<a href="{dp}" class="gallery-link" rel="{rel}" '
