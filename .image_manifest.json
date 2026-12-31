@@ -141,7 +141,7 @@
     "fingerprint": "6352447-9fa4a03a4855ce0aa007ea0078f2e61e"
   },
   "pf4ca1678-01": {
-    "fingerprint": "10504255-99947eca375362a45b0b49c35f51334f"
+    "fingerprint": "10483557-364f1f1d93dfef302d8120ac2b14ff3e"
   },
   "pf4ca1678-02": {
     "fingerprint": "11311113-b1e14f8153396528a3387543989e9230"
@@ -174,7 +174,7 @@
     "fingerprint": "2114793-bfafa6c5cbd99ebed6da106e5fb7c89a"
   },
   "p995ede7a-01": {
-    "fingerprint": "14759804-ecbe201d4597cfb94e00994616fc11bb"
+    "fingerprint": "3938196-1a52598ec6d6b8f8f490224ca94b1ee1"
   },
   "p995ede7a-02": {
     "fingerprint": "15883059-0433da427fea5418167a9a0d28f1b15b"
@@ -226,5 +226,17 @@
   },
   "entry-cover": {
     "fingerprint": "9130697-29a49303613fd3f2f49ba3fc3a1151df"
+  },
+  "p6bde6984-01": {
+    "fingerprint": "2689786-2f93a65769c12e46f0d1774151fa241f"
+  },
+  "p6bde6984-02": {
+    "fingerprint": "2179226-71d342ffa5d79f96544f87a32187ea9b"
+  },
+  "p6bde6984-03": {
+    "fingerprint": "2414946-61af077251dd07057e1849d9f7ac366d"
+  },
+  "p995ede7a-03": {
+    "fingerprint": "11448571-286bab64ad403482345815055e26d00e"
   }
 }
