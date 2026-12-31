@@ -467,8 +467,8 @@ def generate_work_page(projects, hero_images):
                      "cost engineers and consulting engineers.")
 
     litian_cn_name = "立田工作室"
-    litian_cn_text1 = ("| 本工作室背靠顺德建筑设计院股份有限公司，由董事长及总建筑师陈霖峰发起并担任本工作室的建筑设计总顾问。"
-                       "是一个尊重本土文化与语境，并呈现新时代建筑语言的建筑工作室。")
+    litian_cn_text1 = ("| 本工作室背靠顺德建筑设计院股份有限公司，是一个尊重本土文化与语境，"
+                       "并呈现新时代建筑语言的建筑工作室。")
     litian_cn_text2 = ("工作室主要设计领域包括公司总部园区、建筑改造、城市历史街区更新商业综合体、"
                        "度假酒店、学校建筑等，设计内容囊括规划设计、建筑设计、室内设计的前期概念方案"
                        "到施工落地，专注原创方案设计以及项目中的实际落地细节与效果。")
@@ -476,9 +476,8 @@ def generate_work_page(projects, hero_images):
                        "设计方法，为客户提供高品质定制化的专业服务。|")
     litian_en_name = "LITIAN STUDIO"
     litian_en_text1 = ("| LITIAN STUDIO is affiliated with Shunde Architectural Design Institute Co., Ltd. "
-                       "It was initiated by Mr. Chen Linfeng, Chairman and Chief Architect of SDADI, who also "
-                       "serves as the studio's Chief Architectural Design Advisor. The studio upholds respect "
-                       "for local culture and context while expressing the architectural language of the new era.")
+                       "The studio upholds respect for local culture and context while expressing the "
+                       "architectural language of the new era.")
     litian_en_text2 = ("The studio's major design practices cover the renewal of urban historic districts, "
                        "corporate headquarters, industrial parks, building renovation, commercial complexes, "
                        "resort hotels, educational facilities, and other typologies. Its design services cover "
