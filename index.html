@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>立田工作室 LITIAN STUDIO</title>
-<link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/entry-cover.webp?v=1798602892">
+<title>LITIAN STUDIO</title>
+<link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/entry-cover.webp?v=1798677587">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
   html,body{height:100%;overflow:hidden;background:#111;}
@@ -16,7 +16,7 @@
   .entry{position:relative;width:100%;height:100vh;height:100svh;overflow:hidden;
     display:flex;align-items:center;justify-content:center;text-decoration:none;}
   .entry-bg{position:absolute;inset:0;z-index:0;
-    background-image:url('https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/entry-cover.webp?v=1798602892');background-size:cover;background-position:center;
+    background-image:url('https://cdn.jsdelivr.net/gh/xieqixin0203/litian-studio@main/images/entry-cover.webp?v=1798677587');background-size:cover;background-position:center;
     opacity:0.15;animation:bgFadeIn 3.5s ease-out forwards;}
   @keyframes bgFadeIn{from{opacity:0.15;}to{opacity:1;}}
   .entry::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.35);}
@@ -24,14 +24,15 @@
     transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;}
   .entry:hover .entry-content{transform:scale(1.03);opacity:.92;}
   .entry-title{display:flex;flex-direction:column;align-items:center;text-decoration:none;}
-  .entry-title .sdadi{font-size:clamp(.78rem,1.6vw,.95rem);font-weight:400;letter-spacing:.2em;
-    color:rgba(255,255,255,.55);text-shadow:0 1px 6px rgba(0,0,0,.4);
-    margin-bottom:20px;text-align:center;line-height:1.4;}
-  .entry-title .cn{font-size:clamp(1.8rem,5vw,3.6rem);font-weight:600;letter-spacing:.06em;
-    line-height:1.15;color:#ffffff;text-shadow:0 2px 20px rgba(0,0,0,.45);}
-  .entry-title .en{font-size:clamp(.85rem,2.3vw,1.7rem);font-weight:400;letter-spacing:.36em;
-    color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(0,0,0,.4);
-    margin-top:14px;white-space:nowrap;}
+  .entry-title .en{font-family:"Space Grotesk","Fira Sans",sans-serif;
+    font-size:clamp(2.2rem,7vw,5rem);font-weight:700;letter-spacing:.04em;
+    line-height:1.05;color:#ffffff;text-shadow:0 2px 24px rgba(0,0,0,.5);
+    white-space:nowrap;will-change:transform,opacity;
+    animation:breathe 3.4s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.045);opacity:.9;}}
+  .entry-title .sdadi{font-size:clamp(.7rem,1.1vw,.85rem);font-weight:400;letter-spacing:.34em;
+    color:rgba(255,255,255,.45);text-shadow:0 1px 6px rgba(0,0,0,.4);
+    margin-top:18px;text-align:center;line-height:1.4;}
 </style>
 </head>
 <body>
@@ -40,9 +41,8 @@
   
   <div class="entry-content">
     <div class="entry-title">
-      <span class="sdadi">SDADI 顺德建筑设计院股份有限公司</span>
-      <span class="cn">立田工作室</span>
       <span class="en">LITIAN STUDIO</span>
+      <span class="sdadi">SDADI</span>
     </div>
   </div>
 </a>
